@@ -1,0 +1,92 @@
+[
+  {
+    "id": "p1",
+    "name": "iQOO Z7 Pro",
+    "category": "smartphone",
+    "price": 23000,
+    "cameraScore": 8,
+    "batteryScore": 7,
+    "tags": ["performance", "gaming", "camera"]
+  },
+  {
+    "id": "p2",
+    "name": "Samsung Galaxy M34",
+    "category": "smartphone",
+    "price": 18000,
+    "cameraScore": 7,
+    "batteryScore": 9,
+    "tags": ["battery", "samsung", "budget"]
+  },
+  {
+    "id": "p3",
+    "name": "Google Pixel 7a",
+    "category": "smartphone",
+    "price": 43000,
+    "cameraScore": 10,
+    "batteryScore": 6,
+    "tags": ["camera", "clean-ui", "premium"]
+  },
+  {
+    "id": "p4",
+    "name": "iPhone 15",
+    "category": "smartphone",
+    "price": 75000,
+    "cameraScore": 9,
+    "batteryScore": 8,
+    "tags": ["apple", "premium", "display"]
+  },
+  {
+    "id": "p5",
+    "name": "MacBook Air M2",
+    "category": "laptop",
+    "price": 95000,
+    "cameraScore": 7,
+    "batteryScore": 10,
+    "tags": ["apple", "portable", "battery"]
+  },
+  {
+    "id": "p6",
+    "name": "ASUS Vivobook 16",
+    "category": "laptop",
+    "price": 45000,
+    "cameraScore": 0,
+    "batteryScore": 6,
+    "tags": ["big-screen", "office", "budget"]
+  },
+  {
+    "id": "p7",
+    "name": "HP Pavilion 15",
+    "category": "laptop",
+    "price": 62000,
+    "cameraScore": 0,
+    "batteryScore": 7,
+    "tags": ["student", "performance", "hp"]
+  },
+  {
+    "id": "p8",
+    "name": "Dell XPS 13",
+    "category": "laptop",
+    "price": 120000,
+    "cameraScore": 0,
+    "batteryScore": 8,
+    "tags": ["premium", "windows", "ultrabook"]
+  },
+  {
+    "id": "p9",
+    "name": "Redmi Note 13 Pro",
+    "category": "smartphone",
+    "price": 25000,
+    "cameraScore": 8,
+    "batteryScore": 8,
+    "tags": ["display", "fast-charging"]
+  },
+  {
+    "id": "p10",
+    "name": "Lenovo IdeaPad Gaming 3",
+    "category": "laptop",
+    "price": 55000,
+    "cameraScore": 0,
+    "batteryScore": 5,
+    "tags": ["gaming", "performance", "budget"]
+  }
+]

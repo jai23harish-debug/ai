@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETU Admin — Leads & Meetings</title>
+<style>
+:root {
+  --bg: #06080D; --bg2: #0B0F18; --bg3: #0F1421;
+  --b1: rgba(255,255,255,.07); --b2: rgba(255,255,255,.12);
+  --cyan: #00D4FF; --violet: #7C5CFC; --emerald: #00E5A0;
+  --gold: #FFB547; --rose: #FF5F7E;
+  --text: #EEF2FF; --t2: #7B8699; --t3: #3E4758;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+.topbar {
+  background: var(--bg2); border-bottom: 1px solid var(--b1);
+  padding: 16px 28px; display: flex; align-items: center; justify-content: space-between;
+}
+.topbar h1 { font-size: 18px; font-weight: 700; }
+.topbar a { color: var(--cyan); font-size: 13px; text-decoration: none; }
+.stats { display: flex; gap: 16px; padding: 24px 28px 0; flex-wrap: wrap; }
+.stat-card {
+  background: var(--bg2); border: 1px solid var(--b1); border-radius: 14px;
+  padding: 20px 28px; min-width: 160px;
+}
+.stat-card .val { font-size: 32px; font-weight: 800; margin-bottom: 4px; }
+.stat-card .lbl { font-size: 12px; color: var(--t2); }
+.tabs { display: flex; gap: 4px; padding: 24px 28px 0; }
+.tab {
+  padding: 8px 20px; border-radius: 8px; cursor: pointer; font-size: 13px;
+  font-weight: 600; border: 1px solid var(--b2); color: var(--t2);
+  background: transparent; transition: all .15s;
+}
+.tab.active { background: var(--cyan); color: #000; border-color: var(--cyan); }
+.section { padding: 20px 28px; }
+.section-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+.tbl-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--b1); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead { background: var(--bg3); }
+th { padding: 12px 16px; text-align: left; color: var(--t2); font-weight: 600; white-space: nowrap; }
+td { padding: 12px 16px; border-top: 1px solid var(--b1); vertical-align: top; }
+tr:hover td { background: rgba(255,255,255,.02); }
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 700;
+}
+.badge-dr { background: rgba(0,229,160,.15); color: var(--emerald); }
+.badge-cmp { background: rgba(124,92,252,.15); color: var(--violet); }
+.badge-exp { background: rgba(0,212,255,.1); color: var(--cyan); }
+.empty { padding: 48px; text-align: center; color: var(--t2); }
+.refresh-btn {
+  padding: 7px 16px; border-radius: 8px; border: 1px solid var(--b2);
+  background: transparent; color: var(--cyan); cursor: pointer; font-size: 13px;
+}
+.refresh-btn:hover { background: rgba(0,212,255,.08); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>ETU Admin Panel</h1>
+  <div style="display:flex;gap:16px;align-items:center">
+    <button class="refresh-btn" onclick="loadAll()">⟳ Refresh</button>
+    <a href="http://localhost:8000">← Back to Chat</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat-card">
+    <div class="val" id="stat-leads" style="color:var(--cyan)">—</div>
+    <div class="lbl">Total Leads</div>
+  </div>
+  <div class="stat-card">
+    <div class="val" id="stat-meetings" style="color:var(--emerald)">—</div>
+    <div class="lbl">Meetings Booked</div>
+  </div>
+  <div class="stat-card">
+    <div class="val" id="stat-today" style="color:var(--gold)">—</div>
+    <div class="lbl">Today's Bookings</div>
+  </div>
+</div>
+
+<div class="tabs" style="margin-top:8px">
+  <button class="tab active" onclick="showTab('leads',this)">📋 Leads</button>
+  <button class="tab" onclick="showTab('meetings',this)">📅 Meetings</button>
+</div>
+
+<div class="section" id="tab-leads">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div class="section-title">Captured Leads</div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Name</th><th>Phone</th><th>Email</th>
+          <th>Intent</th><th>Conversation</th><th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="leads-body">
+        <tr><td colspan="7" class="empty">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section" id="tab-meetings" style="display:none">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div class="section-title">Scheduled Meetings</div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Name</th><th>Email</th><th>Phone</th>
+          <th>Date</th><th>Time</th><th>Context</th><th>Booked At</th>
+        </tr>
+      </thead>
+      <tbody id="meetings-body">
+        <tr><td colspan="8" class="empty">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function showTab(name, btn) {
+  document.getElementById('tab-leads').style.display = name === 'leads' ? '' : 'none';
+  document.getElementById('tab-meetings').style.display = name === 'meetings' ? '' : 'none';
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  btn.classList.add('active');
+}
+
+function intentBadge(intent) {
+  if (!intent) return '<span class="badge badge-exp">Exploring</span>';
+  if (intent === 'DECISION_READY') return '<span class="badge badge-dr">Decision Ready</span>';
+  if (intent === 'COMPARING') return '<span class="badge badge-cmp">Comparing</span>';
+  return '<span class="badge badge-exp">' + intent + '</span>';
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  try { return new Date(iso).toLocaleString('en-IN', {dateStyle:'medium', timeStyle:'short'}); }
+  catch(e) { return iso; }
+}
+
+function esc(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function loadLeads() {
+  try {
+    var r = await fetch('/leads');
+    var data = await r.json();
+    document.getElementById('stat-leads').textContent = data.length;
+    var tbody = document.getElementById('leads-body');
+    if (!data.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">No leads yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map(function(l, i) {
+      return '<tr>' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td><b>' + esc(l.name) + '</b></td>' +
+        '<td>' + esc(l.phone) + '</td>' +
+        '<td>' + esc(l.email || '—') + '</td>' +
+        '<td>' + intentBadge(l.intent) + '</td>' +
+        '<td style="max-width:240px;color:var(--t2);font-size:12px">' + esc(l.summary) + '</td>' +
+        '<td style="white-space:nowrap;color:var(--t2)">' + fmtDate(l.created_at) + '</td>' +
+        '</tr>';
+    }).join('');
+  } catch(e) {
+    document.getElementById('leads-body').innerHTML = '<tr><td colspan="7" class="empty">Failed to load.</td></tr>';
+  }
+}
+
+async function loadMeetings() {
+  try {
+    var r = await fetch('/meetings');
+    var data = await r.json();
+    document.getElementById('stat-meetings').textContent = data.length;
+    var today = new Date().toISOString().slice(0, 10);
+    var todayCount = data.filter(function(m) { return (m.date || '').startsWith(today); }).length;
+    document.getElementById('stat-today').textContent = todayCount;
+    var tbody = document.getElementById('meetings-body');
+    if (!data.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty">No meetings booked yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map(function(m, i) {
+      return '<tr>' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td><b>' + esc(m.name) + '</b></td>' +
+        '<td>' + esc(m.email || '—') + '</td>' +
+        '<td>' + esc(m.phone || '—') + '</td>' +
+        '<td style="white-space:nowrap">' + esc(m.date) + '</td>' +
+        '<td style="white-space:nowrap;color:var(--gold)">' + esc(m.time) + '</td>' +
+        '<td style="max-width:200px;color:var(--t2);font-size:12px">' + esc(m.product_context) + '</td>' +
+        '<td style="white-space:nowrap;color:var(--t2)">' + fmtDate(m.created_at) + '</td>' +
+        '</tr>';
+    }).join('');
+  } catch(e) {
+    document.getElementById('meetings-body').innerHTML = '<tr><td colspan="8" class="empty">Failed to load.</td></tr>';
+  }
+}
+
+async function loadAll() {
+  await Promise.all([loadLeads(), loadMeetings()]);
+}
+
+loadAll();
+</script>
+</body>
+</html>

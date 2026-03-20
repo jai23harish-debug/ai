@@ -1,0 +1,57 @@
+[
+  {
+    "name": "Samsung Galaxy S24 Ultra",
+    "brand": "Samsung",
+    "price": 109999,
+    "processor": "Snapdragon 8 Gen 3",
+    "ram": "12 GB",
+    "storage": "256 GB",
+    "category": "mobile",
+    "source_url": "https://www.smartprix.com/mobiles/samsung-galaxy-s24-ultra-5g-ppd1v0vxsx0v",
+    "tags": ["samsung", "flagship", "galaxy"]
+  },
+  {
+    "name": "NoteBook Pro 120G",
+    "brand": "Xiaomi",
+    "price": 69999,
+    "processor": "Core i5 12th Gen",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "category": "laptop",
+    "source_url": "https://www.smartprix.com/laptops/xiaomi-notebook-pro-120g-laptop-12th-gen-ppd1nk44kl44",
+    "tags": ["xiaomi", "display", "productivity"]
+  },
+  {
+    "name": "Apple MacBook Pro M3",
+    "brand": "Apple",
+    "price": 169900,
+    "processor": "Apple M3 Pro",
+    "ram": "18 GB",
+    "storage": "512 GB SSD",
+    "category": "laptop",
+    "source_url": "https://www.smartprix.com/laptops/apple-macbook-pro-14-m3-pro-chip-ppd1nk44kl44",
+    "tags": ["apple", "macbook-pro", "m3"]
+  },
+  {
+    "name": "Google Pixel 9 Pro",
+    "brand": "Google",
+    "price": 109999,
+    "processor": "Tensor G4",
+    "ram": "16 GB",
+    "storage": "128 GB",
+    "category": "mobile",
+    "source_url": "https://www.smartprix.com/mobiles/google-pixel-9-pro-5g-ppd1rtf1u89r",
+    "tags": ["google", "pixel", "ai"]
+  },
+  {
+    "name": "Dell Alienware m18 R2",
+    "brand": "Dell",
+    "price": 249990,
+    "processor": "Core i9 14th Gen",
+    "ram": "32 GB",
+    "storage": "1 TB SSD",
+    "category": "laptop",
+    "source_url": "https://www.smartprix.com/laptops/dell-alienware-m18-r2-gaming-laptop-ppd1wqaavfsf",
+    "tags": ["dell", "gaming", "alienware"]
+  }
+]

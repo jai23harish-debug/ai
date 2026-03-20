@@ -1,0 +1,112 @@
+[
+  {
+    "name": "Vivo T5x 5G",
+    "brand": "Vivo",
+    "price": 18999,
+    "processor": "Dimensity 7400 Turbo",
+    "ram": "6 GB RAM",
+    "storage": "128 GB",
+    "category": "mobile",
+    "source_url": "https://www.smartprix.com/mobiles/vivo-t5x-5g-ppd1rtf1u89r",
+    "tags": ["vivo", "5g", "dimensity"]
+  },
+  {
+    "name": "Samsung Galaxy S25 Ultra",
+    "brand": "Samsung",
+    "price": 113999,
+    "processor": "Snapdragon 8 Elite",
+    "ram": "12 GB RAM",
+    "storage": "256 GB",
+    "category": "mobile",
+    "source_url": "https://www.smartprix.com/mobiles/samsung-galaxy-s25-ultra-ppd1p8z4fzt4",
+    "tags": ["samsung", "premium", "snapdragon"]
+  },
+  {
+    "name": "MacBook Air 2025 M4",
+    "brand": "Apple",
+    "price": 88990,
+    "processor": "Apple M4",
+    "ram": "16 GB",
+    "storage": "256 GB SSD",
+    "category": "laptop",
+    "source_url": "https://www.smartprix.com/laptops/apple-macbook-air-2025-laptop-apple-m4-16gb-256gb-ppd1nk44kl44",
+    "tags": ["apple", "macbook", "m4"]
+  },
+  {
+    "name": "Lenovo IdeaPad Slim 3 83K100CJIN",
+    "brand": "Lenovo",
+    "price": 72990,
+    "processor": "13th Gen Core i7",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "category": "laptop",
+    "source_url": "https://www.smartprix.com/laptops/lenovo-ideapad-slim-3-83k100cjin-laptop-13th-ppd1wqaavfsf",
+    "tags": ["lenovo", "intel-i7", "slim"]
+  },
+  {
+    "name": "Nothing Phone 4a",
+    "brand": "Nothing",
+    "price": 29999,
+    "processor": "Snapdragon 7s Gen 4",
+    "ram": "8 GB",
+    "storage": "128 GB",
+    "category": "mobile",
+    "source_url": "https://gadgetsnow.indiatimes.com/mobile-phones/nothing-phone-4a",
+    "tags": ["nothing", "balanced", "design"]
+  },
+  {
+    "name": "iPhone 15",
+    "brand": "Apple",
+    "price": 65900,
+    "processor": "A16 Bionic",
+    "ram": "6 GB",
+    "storage": "128 GB",
+    "category": "mobile",
+    "source_url": "https://gadgetsnow.indiatimes.com/mobile-phones/apple-iphone-15",
+    "tags": ["apple", "ios", "premium"]
+  },
+  {
+    "name": "OnePlus 12",
+    "brand": "OnePlus",
+    "price": 64999,
+    "processor": "Snapdragon 8 Gen 3",
+    "ram": "12 GB",
+    "storage": "256 GB",
+    "category": "mobile",
+    "source_url": "https://gadgetsnow.indiatimes.com/mobile-phones/oneplus-12",
+    "tags": ["oneplus", "performance", "fast-charging"]
+  },
+  {
+    "name": "Asus Vivobook S 15",
+    "brand": "Asus",
+    "price": 74990,
+    "processor": "Core i5 13th Gen",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "category": "laptop",
+    "source_url": "https://www.gadgets360.com/laptops/asus-vivobook-s15-price-in-india",
+    "tags": ["asus", "oled", "productivity"]
+  },
+  {
+    "name": "HP Pavilion Aero 13",
+    "brand": "HP",
+    "price": 72000,
+    "processor": "Ryzen 7",
+    "ram": "16 GB",
+    "storage": "512 GB SSD",
+    "category": "laptop",
+    "source_url": "https://www.gadgets360.com/laptops/hp-pavilion-aero-13-price-in-india",
+    "tags": ["hp", "lightweight", "ryzen"]
+  },
+  {
+    "name": "Dell XPS 13 (9315)",
+    "brand": "Dell",
+    "price": 99990,
+    "processor": "Core i5 12th Gen",
+    "ram": "8 GB",
+    "storage": "512 GB SSD",
+    "category": "laptop",
+    "source_url": "https://www.gadgets360.com/laptops/dell-xps-13-9315-price-in-india",
+    "tags": ["dell", "premium", "windows"]
+  }
+]

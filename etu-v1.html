@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETU v1.0 — AI Decision Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root {
+  --bg: #06080D;
+  --bg2: #0B0F18;
+  --bg3: #0F1421;
+  --bg4: #141A28;
+  --s1: rgba(255,255,255,.03);
+  --s2: rgba(255,255,255,.06);
+  --s3: rgba(255,255,255,.1);
+  --b1: rgba(255,255,255,.07);
+  --b2: rgba(255,255,255,.12);
+  --b3: rgba(255,255,255,.2);
+  --cyan: #00D4FF;
+  --violet: #7C5CFC;
+  --rose: #FF5F7E;
+  --gold: #FFB547;
+  --emerald: #00E5A0;
+  --text: #EEF2FF;
+  --t2: #7B8699;
+  --t3: #3E4758;
+  --r: 14px;
+  --r2: 20px;
+  --r3: 28px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-thumb { background: var(--b2); border-radius: 3px; }
+
+/* ===== LAYOUT ===== */
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ===== SIDEBAR ===== */
+#sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--bg2);
+  border-right: 1px solid var(--b1);
+  display: flex; flex-direction: column;
+  transition: width .3s ease, min-width .3s ease;
+  overflow: hidden; position: relative; z-index: 20;
+}
+#sidebar.closed { width: 56px; min-width: 56px; }
+
+.sb-head {
+  padding: 16px 14px; border-bottom: 1px solid var(--b1);
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+.logo {
+  width: 34px; height: 34px; min-width: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 13px; color: #fff;
+  flex-shrink: 0;
+}
+.sb-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; }
+.sb-title small { display: block; font-size: 10px; font-weight: 400; color: var(--cyan); text-transform: uppercase; letter-spacing: .1em; margin-top: 1px; }
+.sb-toggle {
+  margin-left: auto; width: 26px; height: 26px; min-width: 26px;
+  background: var(--s2); border: 1px solid var(--b1); border-radius: 7px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--t2); transition: all .2s; flex-shrink: 0;
+}
+.sb-toggle:hover { background: var(--s3); color: var(--text); }
+
+#sidebar.closed .sb-title,
+#sidebar.closed .new-btn span,
+#sidebar.closed .si-info,
+#sidebar.closed .sb-sec { opacity: 0; pointer-events: none; transition: opacity .2s; }
+
+.new-btn {
+  margin: 10px 10px 6px;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  border: none; border-radius: var(--r); padding: 9px 12px;
+  color: #fff; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+  cursor: pointer; display: flex; align-items: center; gap: 8px;
+  transition: opacity .2s, transform .15s; white-space: nowrap;
+}
+.new-btn:hover { opacity: .9; transform: translateY(-1px); }
+.new-btn svg { min-width: 15px; }
+
+.sb-sec { padding: 10px 10px 4px; font-size: 10px; font-weight: 600; color: var(--t3); text-transform: uppercase; letter-spacing: .12em; white-space: nowrap; }
+
+.si-list { flex: 1; overflow-y: auto; padding: 2px 6px 80px; }
+.si {
+  padding: 9px 10px; border-radius: 11px; cursor: pointer;
+  display: flex; align-items: center; gap: 9px;
+  transition: background .15s; margin-bottom: 1px;
+  border: 1px solid transparent;
+}
+.si:hover { background: var(--s2); }
+.si.active { background: var(--s2); border-color: var(--b2); }
+.si-icon {
+  width: 30px; height: 30px; min-width: 30px; border-radius: 8px;
+  background: var(--s2); display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.si-info { overflow: hidden; flex: 1; }
+.si-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.si-meta { font-size: 10px; color: var(--t3); margin-top: 1px; }
+
+/* ===== MAIN ===== */
+#main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+/* ===== TOPBAR ===== */
+#topbar {
+  height: 52px; min-height: 52px;
+  background: rgba(6,8,13,.85); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--b1);
+  display: flex; align-items: center; padding: 0 20px; gap: 12px;
+  position: relative; z-index: 10;
+}
+#topbar-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+.tb-badge {
+  background: linear-gradient(135deg, rgba(0,212,255,.12), rgba(124,92,252,.12));
+  border: 1px solid rgba(0,212,255,.2); border-radius: 20px;
+  padding: 3px 10px; font-size: 10px; color: var(--cyan); font-weight: 600; letter-spacing: .05em;
+  white-space: nowrap;
+}
+.tb-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.api-pill {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--s2); border: 1px solid var(--b1); border-radius: 20px;
+  padding: 4px 10px; cursor: pointer; transition: all .2s; font-size: 11px; color: var(--t2);
+  white-space: nowrap;
+}
+.api-pill:hover { background: var(--s3); color: var(--text); }
+.api-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--t3); flex-shrink: 0; transition: background .3s; }
+.api-dot.online { background: var(--emerald); box-shadow: 0 0 5px rgba(0,229,160,.6); }
+.api-dot.offline { background: var(--rose); box-shadow: 0 0 5px rgba(255,95,126,.5); }
+.api-dot.checking { background: var(--gold); animation: blink .7s infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+.ib {
+  width: 34px; height: 34px; background: var(--s1); border: 1px solid var(--b1);
+  border-radius: 9px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--t2); transition: all .2s; flex-shrink: 0;
+}
+.ib:hover { background: var(--s3); color: var(--text); }
+
+.mobile-menu-btn { display: none; }
+
+/* ===== CANVAS ===== */
+#canvas { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+
+/* ===== WELCOME ===== */
+.welcome {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 55vh; gap: 20px; text-align: center;
+  animation: fadeUp .5s ease;
+}
+.welcome-orb {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  display: flex; align-items: center; justify-content: center; font-size: 28px;
+  animation: orbPulse 3s ease-in-out infinite;
+}
+@keyframes orbPulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(0,212,255,.2), 0 0 60px rgba(124,92,252,.1); }
+  50% { box-shadow: 0 0 50px rgba(0,212,255,.35), 0 0 80px rgba(124,92,252,.2); }
+}
+.welcome h1 { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; line-height: 1.2; }
+.welcome h1 em {
+  font-style: normal;
+  background: linear-gradient(90deg, var(--cyan), var(--violet));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.welcome p { color: var(--t2); font-size: 14px; max-width: 380px; line-height: 1.65; }
+.sq { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 480px; margin-top: 6px; }
+.sc {
+  background: var(--s1); border: 1px solid var(--b1); border-radius: 14px;
+  padding: 12px 14px; cursor: pointer; text-align: left; transition: all .2s;
+}
+.sc:hover { background: var(--s2); border-color: var(--b2); transform: translateY(-2px); }
+.sc .sc-lbl { font-size: 10px; color: var(--t3); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+.sc .sc-txt { font-size: 12px; color: var(--text); font-weight: 500; }
+
+/* ===== MESSAGES ===== */
+.msg { display: flex; gap: 10px; animation: fadeUp .3s ease; }
+.msg.user { flex-direction: row-reverse; }
+.ma {
+  width: 30px; height: 30px; min-width: 30px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.ma.ai { background: linear-gradient(135deg, var(--cyan), var(--violet)); }
+.ma.user { background: var(--s2); border: 1px solid var(--b2); }
+.mb { max-width: 640px; }
+.mb-bub { padding: 11px 15px; border-radius: 14px; font-size: 13px; line-height: 1.6; word-break: break-word; }
+.msg.ai .mb-bub { background: var(--s1); border: 1px solid var(--b1); }
+.msg.user .mb-bub {
+  background: linear-gradient(135deg, rgba(0,212,255,.12), rgba(124,92,252,.1));
+  border: 1px solid rgba(0,212,255,.18);
+}
+.mb-time { font-size: 10px; color: var(--t3); margin-top: 3px; padding: 0 3px; }
+.msg.user .mb-time { text-align: right; }
+
+.err-row {
+  margin-top: 8px; background: rgba(255,95,126,.08);
+  border: 1px solid rgba(255,95,126,.2); border-radius: 10px;
+  padding: 9px 12px; font-size: 12px; color: var(--rose);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.retry-btn {
+  margin-left: auto; background: rgba(255,95,126,.15); border: 1px solid rgba(255,95,126,.3);
+  border-radius: 7px; color: var(--rose); font-size: 11px; padding: 3px 9px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: all .2s;
+}
+.retry-btn:hover { background: rgba(255,95,126,.28); }
+
+/* ===== INTENT CARD ===== */
+.intent-card {
+  background: linear-gradient(135deg, rgba(0,212,255,.07), rgba(124,92,252,.07));
+  border: 1px solid rgba(0,212,255,.18);
+  border-radius: var(--r3); padding: 18px 22px;
+  animation: fadeUp .4s ease; position: relative; overflow: hidden;
+}
+.intent-card::before {
+  content: ''; position: absolute; top: -50px; right: -50px;
+  width: 140px; height: 140px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,212,255,.12), transparent 70%);
+  pointer-events: none;
+}
+.ic-lbl { font-size: 10px; color: var(--cyan); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+.ic-txt { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+.ic-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ic-tag {
+  background: rgba(0,212,255,.09); border: 1px solid rgba(0,212,255,.18);
+  border-radius: 20px; padding: 3px 11px; font-size: 11px; color: var(--cyan);
+}
+.ic-tag.gold { background: rgba(255,181,71,.09); border-color: rgba(255,181,71,.25); color: var(--gold); }
+
+/* ===== REFINEMENT ===== */
+.ref-wrap { animation: fadeUp .45s ease; }
+.ref-lbl { font-size: 12px; color: var(--t2); margin-bottom: 10px; font-weight: 500; }
+.ref-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.rc {
+  background: var(--s1); border: 1px solid var(--b1); border-radius: 12px;
+  padding: 8px 14px; cursor: pointer; font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; gap: 7px;
+  transition: all .2s; user-select: none;
+}
+.rc:hover { background: var(--s2); border-color: var(--b2); transform: translateY(-1px); }
+.rc.sel {
+  background: linear-gradient(135deg, rgba(0,212,255,.13), rgba(124,92,252,.1));
+  border-color: var(--cyan); color: var(--cyan);
+}
+
+/* ===== PRODUCT STREAM ===== */
+.ps { animation: fadeUp .5s ease; }
+.ps-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.ps-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+.ps-count { font-size: 11px; color: var(--t3); }
+.pg { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+
+/* ===== PRODUCT CARD ===== */
+.pc {
+  background: var(--bg3); border: 1px solid var(--b1);
+  border-radius: var(--r3); overflow: hidden;
+  transition: all .25s cubic-bezier(.4,0,.2,1); position: relative;
+}
+.pc:hover { border-color: var(--b2); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,.5); }
+.pc.cmp { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0,212,255,.15); }
+
+.pc-img {
+  width: 100%; height: 150px;
+  display: flex; align-items: center; justify-content: center; font-size: 52px;
+  background: linear-gradient(135deg, var(--bg4), var(--bg3));
+  position: relative; overflow: hidden;
+}
+.pc-img img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.pc-img .pc-emoji { position: relative; z-index: 1; }
+.pc-badge {
+  position: absolute; top: 9px; left: 9px;
+  background: rgba(0,0,0,.75); backdrop-filter: blur(8px);
+  border: 1px solid var(--b2); border-radius: 7px;
+  padding: 3px 9px; font-size: 10px; font-weight: 700; color: var(--gold);
+  z-index: 2;
+}
+.cmp-btn {
+  position: absolute; top: 9px; right: 9px;
+  width: 30px; height: 30px; border-radius: 8px;
+  background: rgba(0,0,0,.7); backdrop-filter: blur(8px);
+  border: 1px solid var(--b2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; cursor: pointer; transition: all .2s; z-index: 2;
+}
+.cmp-btn:hover { background: rgba(0,212,255,.18); border-color: var(--cyan); }
+.cmp-btn.on { background: rgba(0,212,255,.22); border-color: var(--cyan); }
+.pc-src-badge {
+  position: absolute; bottom: 9px; left: 9px;
+  background: rgba(124,92,252,.75); backdrop-filter: blur(8px);
+  border: 1px solid rgba(124,92,252,.4); border-radius: 6px;
+  padding: 2px 8px; font-size: 10px; font-weight: 600; color: #fff;
+  z-index: 2;
+}
+
+.pc-body { padding: 14px; }
+.pc-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.pc-price { font-size: 17px; font-weight: 700; color: var(--cyan); margin-bottom: 9px; }
+.pc-price small { font-size: 11px; color: var(--t3); font-weight: 400; }
+.buy-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 10px; padding: 7px 14px;
+  background: linear-gradient(135deg, rgba(0,212,255,.15), rgba(124,92,252,.15));
+  border: 1px solid rgba(0,212,255,.3); border-radius: 8px;
+  color: var(--cyan); font-size: 12px; font-weight: 600;
+  text-decoration: none; transition: all .2s;
+}
+.buy-btn:hover { background: linear-gradient(135deg, rgba(0,212,255,.25), rgba(124,92,252,.25)); border-color: var(--cyan); }
+
+.scores { display: flex; gap: 7px; margin-bottom: 10px; }
+.sp { flex: 1; background: var(--s1); border: 1px solid var(--b1); border-radius: 8px; padding: 5px 7px; }
+.sp-lbl { font-size: 9px; color: var(--t3); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 2px; }
+.sp-bar { height: 3px; background: var(--b1); border-radius: 2px; overflow: hidden; margin-bottom: 2px; }
+.sp-fill { height: 100%; border-radius: 2px; transition: width .7s ease; }
+.sp-val { font-size: 10px; font-weight: 600; color: var(--text); }
+
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.tag { background: var(--s1); border: 1px solid var(--b1); border-radius: 5px; padding: 2px 7px; font-size: 10px; color: var(--t2); }
+
+.det { overflow: hidden; transition: max-height .4s cubic-bezier(.4,0,.2,1), opacity .3s; max-height: 0; opacity: 0; }
+.det.open { max-height: 320px; opacity: 1; }
+.det-in { padding: 12px 14px 0; }
+.ds { border-top: 1px solid var(--b1); padding-top: 10px; margin-bottom: 12px; }
+.ds-lbl { font-size: 9px; font-weight: 700; color: var(--t3); text-transform: uppercase; letter-spacing: .09em; margin-bottom: 5px; }
+.why { color: var(--emerald); font-size: 12px; line-height: 1.55; }
+.tradeoff { color: var(--gold); font-size: 12px; line-height: 1.55; }
+
+.exp-btn {
+  width: 100%; padding: 9px; background: var(--s1);
+  border: none; border-top: 1px solid var(--b1);
+  color: var(--t2); font-size: 11px; font-family: 'DM Sans', sans-serif;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+  transition: all .2s;
+}
+.exp-btn:hover { background: var(--s2); color: var(--text); }
+.arr { transition: transform .3s; display: inline-block; }
+.arr.open { transform: rotate(180deg); }
+
+/* ===== SKELETON ===== */
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.sk-card { background: var(--bg3); border: 1px solid var(--b1); border-radius: var(--r3); overflow: hidden; animation: sk 1.5s infinite; }
+.sk-img { width: 100%; height: 150px; background: var(--bg4); }
+.sk-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.sk-line { height: 10px; background: var(--s2); border-radius: 5px; }
+.sk-line.s { width: 55%; } .sk-line.m { width: 75%; } .sk-line.f { width: 90%; }
+@keyframes sk { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+
+/* ===== COMPARE DOCK ===== */
+#cdock {
+  position: fixed; bottom: 0; left: 260px; right: 0;
+  background: rgba(11,15,24,.96); backdrop-filter: blur(20px);
+  border-top: 1px solid var(--b2);
+  transform: translateY(100%); transition: all .4s cubic-bezier(.4,0,.2,1);
+  z-index: 50; padding: 12px 20px;
+}
+#cdock.vis { transform: translateY(0); }
+.cdock-inner { display: flex; align-items: center; gap: 14px; }
+.cd-lbl { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; min-width: 80px; }
+.cd-items { display: flex; gap: 8px; flex: 1; overflow-x: auto; }
+.cdi {
+  background: var(--s2); border: 1px solid var(--b2); border-radius: 10px;
+  padding: 7px 10px; display: flex; align-items: center; gap: 7px; min-width: 150px;
+  animation: slideIn .3s ease;
+}
+.cdi-name { font-size: 11px; font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cdi-price { font-size: 10px; color: var(--cyan); }
+.cdi-rm {
+  width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(255,95,126,.12); border: 1px solid rgba(255,95,126,.25);
+  color: var(--rose); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 10px; transition: all .2s;
+}
+.cdi-rm:hover { background: rgba(255,95,126,.28); }
+.cd-cmp {
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  border: none; border-radius: 10px; padding: 9px 18px;
+  color: #fff; font-size: 12px; font-weight: 700;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap;
+  transition: opacity .2s, transform .15s;
+}
+.cd-cmp:hover { opacity: .9; transform: translateY(-1px); }
+.cd-clr {
+  background: var(--s1); border: 1px solid var(--b1); border-radius: 9px;
+  padding: 7px 12px; color: var(--t2); font-size: 11px;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s;
+}
+.cd-clr:hover { background: var(--s2); color: var(--text); }
+
+/* ===== COMPARE VIEW ===== */
+.cv { animation: fadeUp .4s ease; }
+.cv-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.cv-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+.cv-back {
+  background: var(--s1); border: 1px solid var(--b1); border-radius: 9px;
+  padding: 7px 14px; color: var(--t2); font-size: 12px;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s;
+}
+.cv-back:hover { background: var(--s2); color: var(--text); }
+.cv-cards { display: grid; gap: 10px; margin-bottom: 18px; }
+.cv-card {
+  background: var(--s1); border: 1px solid var(--b1); border-radius: var(--r2);
+  padding: 14px; display: flex; gap: 10px; align-items: center;
+}
+.cv-tbl { width: 100%; border-collapse: collapse; }
+.cv-tbl th {
+  background: var(--bg4); padding: 10px 14px; text-align: left;
+  font-size: 10px; font-weight: 700; color: var(--t2);
+  border-bottom: 1px solid var(--b1); text-transform: uppercase; letter-spacing: .07em;
+}
+.cv-tbl td { padding: 10px 14px; border-bottom: 1px solid var(--b1); font-size: 12px; vertical-align: top; }
+.cv-tbl tr:last-child td { border-bottom: none; }
+.cv-tbl td:first-child { color: var(--t3); font-weight: 500; min-width: 110px; font-size: 11px; }
+.best { color: var(--emerald) !important; font-weight: 700; }
+
+/* ===== INPUT AREA ===== */
+#input-area {
+  border-top: 1px solid var(--b1); padding: 14px 20px;
+  background: rgba(6,8,13,.85); backdrop-filter: blur(16px); flex-shrink: 0;
+}
+.iw {
+  background: var(--bg3); border: 1px solid var(--b2); border-radius: var(--r2);
+  display: flex; align-items: flex-end; gap: 7px; padding: 9px 9px 9px 15px;
+  transition: border-color .2s;
+}
+.iw:focus-within { border-color: rgba(0,212,255,.35); }
+#ci {
+  flex: 1; background: none; border: none; outline: none;
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px;
+  resize: none; min-height: 22px; max-height: 110px; line-height: 1.5;
+}
+#ci::placeholder { color: var(--t3); }
+#ci:disabled { opacity: .4; cursor: not-allowed; }
+#sb {
+  width: 36px; height: 36px; min-width: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity .2s, transform .15s;
+}
+#sb:hover { opacity: .9; transform: scale(1.06); }
+#sb:disabled { opacity: .35; transform: none; cursor: not-allowed; }
+
+.hints { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+.hc {
+  background: var(--s1); border: 1px solid var(--b1); border-radius: 7px;
+  padding: 4px 9px; font-size: 10px; color: var(--t2); cursor: pointer; transition: all .15s;
+}
+.hc:hover { background: var(--s2); color: var(--text); }
+
+/* ===== TYPING INDICATOR ===== */
+.typing { display: flex; gap: 4px; align-items: center; padding: 12px 14px; }
+.td { width: 5px; height: 5px; border-radius: 50%; animation: tb 1.2s infinite; }
+.td:nth-child(1) { background: var(--cyan); }
+.td:nth-child(2) { background: var(--violet); animation-delay: .15s; }
+.td:nth-child(3) { background: var(--rose); animation-delay: .3s; }
+@keyframes tb { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+
+/* ===== CONFIG MODAL ===== */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(0,0,0,.75);
+  backdrop-filter: blur(6px); z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeUp .2s ease;
+}
+.modal {
+  background: var(--bg2); border: 1px solid var(--b2);
+  border-radius: var(--r3); padding: 24px; width: 440px; max-width: 92vw;
+}
+.m-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+.m-sub { font-size: 12px; color: var(--t2); margin-bottom: 18px; line-height: 1.55; }
+.m-note {
+  font-size: 11px; color: var(--t3); line-height: 1.65;
+  background: var(--s1); border: 1px solid var(--b1);
+  border-radius: 10px; padding: 10px 12px; margin-bottom: 16px;
+}
+.m-note code { color: var(--cyan); font-family: monospace; background: rgba(0,212,255,.08); padding: 1px 5px; border-radius: 4px; }
+.m-lbl { font-size: 10px; color: var(--t3); font-weight: 700; text-transform: uppercase; letter-spacing: .09em; margin-bottom: 5px; }
+.m-input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--b2); border-radius: 10px;
+  padding: 9px 13px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 12px;
+  outline: none; margin-bottom: 16px; transition: border-color .2s;
+}
+.m-input:focus { border-color: rgba(0,212,255,.4); }
+.m-row { display: flex; gap: 8px; }
+.m-btn { flex: 1; padding: 9px; border-radius: 11px; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; border: none; transition: all .2s; }
+.m-btn.pri { background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #fff; }
+.m-btn.sec { background: var(--s1); border: 1px solid var(--b2); color: var(--t2); }
+.m-btn.sec:hover { background: var(--s2); color: var(--text); }
+
+/* ===== OVERLAY (mobile sidebar close) ===== */
+#sb-overlay {
+  display: none; position: fixed; inset: 0; z-index: 90;
+  background: rgba(0,0,0,.5); backdrop-filter: blur(2px);
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 700px) {
+  #sidebar {
+    position: fixed; height: 100%; z-index: 100;
+    width: 0; min-width: 0;
+  }
+  #sidebar.mobile-open { width: 260px; min-width: 260px; }
+  #sidebar.closed { width: 0; min-width: 0; }
+  #cdock { left: 0 !important; }
+  .pg { grid-template-columns: 1fr; }
+  .sq { grid-template-columns: 1fr; }
+  .mobile-menu-btn { display: flex; }
+  .tb-badge { display: none; }
+  #topbar-title { max-width: 140px; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sb-head">
+      <div class="logo">E</div>
+      <div class="sb-title">ETU v1.0 <small>Decision Engine</small></div>
+      <div class="sb-toggle" id="sbToggle" title="Toggle sidebar">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+          <path id="sbArrow" d="M8 2.5L4.5 6.5L8 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <button class="new-btn" id="newBtn">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <path d="M7.5 1.5v12M1.5 7.5h12" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span>New Session</span>
+    </button>
+    <div class="sb-sec">Sessions</div>
+    <div class="si-list" id="siList"></div>
+  </aside>
+
+  <!-- Mobile sidebar overlay -->
+  <div id="sb-overlay"></div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <!-- Topbar -->
+    <div id="topbar">
+      <div class="ib mobile-menu-btn" id="mobileMenuBtn" title="Open sidebar">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <path d="M1.5 3.5h12M1.5 7.5h12M1.5 11.5h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div id="topbar-title">Shopping Intelligence</div>
+      <div class="tb-badge">AI Powered</div>
+      <div class="tb-right">
+        <div class="api-pill" id="apiPill" onclick="openModal()">
+          <div class="api-dot checking" id="apiDot"></div>
+          <span id="apiLbl">Connecting…</span>
+        </div>
+        <div class="ib" title="Compare products" onclick="toggleCV()">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <rect x="1" y="2" width="5.5" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+            <rect x="8.5" y="2" width="5.5" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+          </svg>
+        </div>
+        <div class="ib" title="Clear session" onclick="clearSess()">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M2 3.5h11M4.5 3.5V2.5C4.5 2 5 1.5 5.5 1.5h4c.5 0 1 .5 1 1v1M5.5 6.5v4M9.5 6.5v4M2.5 3.5L3.2 12c0 .5.4.9 1 .9h5.6c.6 0 1-.4 1-.9l.7-8.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <div id="canvas"></div>
+
+    <!-- Input Area -->
+    <div id="input-area">
+      <div class="iw">
+        <textarea id="ci" placeholder="Ask about any product — phones, laptops, headphones, smartwatches…" rows="1"></textarea>
+        <button id="sb" onclick="send()">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M1.5 7.5L13.5 1.5L9 13.5L7 9L1.5 7.5Z" fill="white"/>
+          </svg>
+        </button>
+      </div>
+      <div class="hints">
+        <div class="hc" onclick="qi('Best smartphone under 50000')">📱 Phone under &#8377;50k</div>
+        <div class="hc" onclick="qi('Gaming laptop for college')">💻 Gaming laptop</div>
+        <div class="hc" onclick="qi('Best wireless headphones for travel')">🎧 Travel headphones</div>
+        <div class="hc" onclick="qi('Budget smartwatch with health tracking')">⌚ Budget smartwatch</div>
+        <div class="hc" onclick="qi('Compare all flagship phones')">⚖️ Compare flagships</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARE DOCK -->
+  <div id="cdock">
+    <div class="cdock-inner">
+      <div class="cd-lbl">⚖️ Compare</div>
+      <div class="cd-items" id="cdItems"></div>
+      <button class="cd-cmp" onclick="openCV()">Compare →</button>
+      <button class="cd-clr" onclick="clrCmp()">Clear</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ╔══════════════════════════════════════════════════════╗
+// ║  CONFIG                                              ║
+// ╚══════════════════════════════════════════════════════╝
+const CFG = {
+  API_BASE: (function() {
+    try { return localStorage.getItem('etu_api') || 'http://localhost:8000'; }
+    catch(e) { return 'http://localhost:8000'; }
+  })(),
+  TIMEOUT: 30000,
+};
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  PRODUCT DATA                                        ║
+// ╚══════════════════════════════════════════════════════╝
+const PD = [
+  {
+    id: 1, name: 'Samsung Galaxy S25 Ultra', price: 124999, pl: '₹1,24,999', emoji: '📱',
+    cam: 9.8, bat: 8.5,
+    tags: ['Flagship', 'S-Pen', '200MP', 'AI Camera'],
+    why: 'Best-in-class 200MP camera, S-Pen productivity, and top-tier AI features. Perfect for creators and power users.',
+    tradeoffs: 'Premium price. 45W charging slower than rivals. Heavy at 228g.',
+    cat: 'smartphone', budget: 'high', use: ['camera', 'performance'],
+  },
+  {
+    id: 2, name: 'Apple iPhone 16 Pro Max', price: 134900, pl: '₹1,34,900', emoji: '📱',
+    cam: 9.5, bat: 8.8,
+    tags: ['iOS', 'A18 Pro', '4K 120fps', 'Titanium'],
+    why: 'Unbeatable video quality with A18 Pro chip, seamless ecosystem integration, and 5 years of software updates.',
+    tradeoffs: 'Most expensive option. Full value only within the Apple ecosystem.',
+    cat: 'smartphone', budget: 'high', use: ['camera', 'performance'],
+  },
+  {
+    id: 3, name: 'OnePlus 13', price: 69999, pl: '₹69,999', emoji: '📱',
+    cam: 8.5, bat: 9.2,
+    tags: ['100W Charging', 'Hasselblad', 'Snapdragon 8 Elite', '6000mAh'],
+    why: 'Blazing 100W SUPERVOOC charging fills the massive 6000mAh battery in under 40 minutes. Hasselblad-tuned cameras.',
+    tradeoffs: 'Software updates lag behind Samsung/Apple. OxygenOS has gotten bloated.',
+    cat: 'smartphone', budget: 'medium', use: ['battery', 'performance', 'camera'],
+  },
+  {
+    id: 4, name: 'Google Pixel 9 Pro', price: 109999, pl: '₹1,09,999', emoji: '📱',
+    cam: 9.6, bat: 7.8,
+    tags: ['Tensor G4', 'Night Sight', 'Pure Android', '7yr updates'],
+    why: 'Best computational photography on Android. Magic Eraser, Best Take, and 7 years of OS updates.',
+    tradeoffs: 'Tensor chip runs warm under gaming load. Battery life is only average.',
+    cat: 'smartphone', budget: 'high', use: ['camera'],
+  },
+  {
+    id: 5, name: 'Poco X6 Pro 5G', price: 26999, pl: '₹26,999', emoji: '📱',
+    cam: 7.2, bat: 8.9,
+    tags: ['Budget King', 'Dimensity 8300', '144Hz', '67W'],
+    why: 'Flagship-grade performance at a budget price. Dimensity 8300 outperforms many mid-rangers.',
+    tradeoffs: 'Camera mediocre vs flagships. MIUI bloatware. No IP68 rating.',
+    cat: 'smartphone', budget: 'low', use: ['gaming', 'battery'],
+  },
+  {
+    id: 6, name: 'Asus ROG Phone 8', price: 89999, pl: '₹89,999', emoji: '📱',
+    cam: 7.8, bat: 9.5,
+    tags: ['Gaming', '165Hz AMOLED', 'AeroActive Cooler', 'Snapdragon 8 Gen 3'],
+    why: 'Ultimate gaming phone — dedicated shoulder triggers, 165Hz display, massive 5500mAh battery, and active cooling.',
+    tradeoffs: 'Bulky design. Camera average. Gaming features add 47g of weight.',
+    cat: 'smartphone', budget: 'high', use: ['gaming', 'battery'],
+  },
+  {
+    id: 7, name: 'ASUS ZenBook 14 OLED', price: 89990, pl: '₹89,990', emoji: '💻',
+    cam: 6.5, bat: 8.2,
+    tags: ['OLED 2.8K', 'Intel Core Ultra 7', '16GB LPDDR5', '1.2kg'],
+    why: 'Gorgeous OLED panel for creators, whisper-quiet, and only 1.2kg. Best ultrabook under ₹90k.',
+    tradeoffs: 'Integrated graphics limit gaming. Only 2 USB-A ports. Fan can whine.',
+    cat: 'laptop', budget: 'medium', use: ['performance'],
+  },
+  {
+    id: 8, name: 'Dell XPS 15 (2024)', price: 149990, pl: '₹1,49,990', emoji: '💻',
+    cam: 7.2, bat: 7.5,
+    tags: ['4K OLED', 'RTX 4060', 'Core i9-14900H', 'Thunderbolt 4'],
+    why: 'Professional powerhouse with 4K OLED display. Best for video editors and 3D artists.',
+    tradeoffs: '1.8kg. Thermal throttling under sustained load. Fan is loud at max.',
+    cat: 'laptop', budget: 'high', use: ['performance'],
+  },
+  {
+    id: 9, name: 'Sony WH-1000XM6', price: 34990, pl: '₹34,990', emoji: '🎧',
+    cam: 0, bat: 9.1,
+    tags: ['Best ANC', '30hr Battery', 'LDAC Hi-Res', 'Multipoint'],
+    why: 'Industry-leading noise cancellation. 30hr battery, LDAC codec for Hi-Res audio, and multipoint for 2 devices.',
+    tradeoffs: 'No aptX support. Touch controls occasionally misfired in testing.',
+    cat: 'headphones', budget: 'medium', use: ['battery'],
+  },
+  {
+    id: 10, name: 'Apple Watch Ultra 2', price: 89900, pl: '₹89,900', emoji: '⌚',
+    cam: 0, bat: 9.7,
+    tags: ['60hr Battery', 'Dual GPS', 'Titanium', 'Dive Computer'],
+    why: 'Longest Apple Watch battery (60hrs), titanium body, precise dual-frequency GPS for trail and open-water.',
+    tradeoffs: 'Only for iPhone users. Large 49mm case may overwhelm small wrists.',
+    cat: 'smartwatch', budget: 'high', use: ['battery', 'performance'],
+  },
+  {
+    id: 11, name: 'Samsung Galaxy Watch 7', price: 32999, pl: '₹32,999', emoji: '⌚',
+    cam: 0, bat: 7.5,
+    tags: ['BioActive Sensor', 'Galaxy AI', 'Wear OS 5', 'Body Composition'],
+    why: 'Most advanced health sensors on Android — body composition, sleep coaching, advanced heart rate zones.',
+    tradeoffs: 'Battery life needs daily charging. Best paired with Samsung Galaxy phones.',
+    cat: 'smartwatch', budget: 'medium', use: ['performance'],
+  },
+  {
+    id: 12, name: 'Noise ColorFit Ultra 3', price: 2999, pl: '₹2,999', emoji: '⌚',
+    cam: 0, bat: 8.8,
+    tags: ['Budget', '1.96" AMOLED', '7-day Battery', '100+ Sports'],
+    why: 'Best value smartwatch in India. Large AMOLED display, 7-day battery, and 100+ sport modes under ₹3k.',
+    tradeoffs: 'Limited third-party apps. Basic health tracking only. Build is plastic.',
+    cat: 'smartwatch', budget: 'low', use: ['battery'],
+  },
+];
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  STATE                                               ║
+// ╚══════════════════════════════════════════════════════╝
+var S = {
+  sessions: [],
+  aid: null,
+  cmp: [],
+  cvOpen: false,
+  sbClosed: false,
+  apiOk: null,
+  lastMsg: '',
+};
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  PERSISTENCE                                         ║
+// ╚══════════════════════════════════════════════════════╝
+function save() {
+  try { localStorage.setItem('etu_sessions', JSON.stringify(S.sessions)); } catch(e) {}
+}
+function load() {
+  try {
+    var d = JSON.parse(localStorage.getItem('etu_sessions') || '[]');
+    S.sessions = d.map(function(s) { return Object.assign({}, s, { createdAt: new Date(s.createdAt) }); });
+  } catch(e) { S.sessions = []; }
+}
+function sess() {
+  return S.sessions.find(function(s) { return s.id === S.aid; }) || null;
+}
+function newSess(title) {
+  var id = 'etu_' + Date.now();
+  var s = {
+    id: id,
+    title: title || 'New Session',
+    messages: [],
+    intent: null,
+    budget: null,
+    usage: [],
+    stage: 'welcome',
+    createdAt: new Date(),
+    _backendProds: null,
+  };
+  S.sessions.unshift(s);
+  S.aid = id;
+  save();
+  return s;
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  UTILITIES                                           ║
+// ╚══════════════════════════════════════════════════════╝
+function esc(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+function ago(d) {
+  var ms = Date.now() - new Date(d).getTime();
+  if (isNaN(ms) || ms < 0) return 'now';
+  if (ms < 60000) return 'now';
+  if (ms < 3600000) return Math.floor(ms / 60000) + 'm';
+  if (ms < 86400000) return Math.floor(ms / 3600000) + 'h';
+  return new Date(d).toLocaleDateString();
+}
+function resize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+}
+function scrollBottom() {
+  setTimeout(function() {
+    var cv = document.getElementById('canvas');
+    if (cv) cv.scrollTop = 99999;
+  }, 80);
+}
+function qi(text) {
+  var ci = document.getElementById('ci');
+  ci.value = text;
+  ci.focus();
+  resize(ci);
+}
+function setUI(loading) {
+  document.getElementById('ci').disabled = loading;
+  document.getElementById('sb').disabled = loading;
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  API LAYER                                           ║
+// ╚══════════════════════════════════════════════════════╝
+function APIError(status, message) {
+  this.status = status;
+  this.message = message;
+  this.name = 'APIError';
+}
+APIError.prototype = Object.create(Error.prototype);
+
+async function apiFetch(path, opts) {
+  opts = opts || {};
+  var url = CFG.API_BASE + path;
+  var ctrl = new AbortController();
+  var t = setTimeout(function() { ctrl.abort(); }, CFG.TIMEOUT);
+  try {
+    var headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    var r = await fetch(url, Object.assign({}, opts, { headers: headers, signal: ctrl.signal }));
+    clearTimeout(t);
+    if (!r.ok) {
+      var b = await r.json().catch(function() { return {}; });
+      throw new APIError(r.status, b.detail || b.message || 'HTTP ' + r.status);
+    }
+    return await r.json();
+  } catch(e) {
+    clearTimeout(t);
+    if (e.name === 'AbortError') throw new APIError(408, 'Request timed out — is your backend running?');
+    if (e instanceof APIError || e.name === 'APIError') throw e;
+    throw new APIError(0, 'Cannot reach ' + CFG.API_BASE + '. Start your FastAPI server.');
+  }
+}
+
+async function chatAPI(sessionId, message, history, intent, filters) {
+  return await apiFetch('/api/chat', {
+    method: 'POST',
+    body: JSON.stringify({
+      session_id: sessionId,
+      message: message,
+      history: history.map(function(m) { return { role: m.role === 'ai' ? 'assistant' : m.role, content: m.content }; }),
+      intent: intent || null,
+      filters: filters || {},
+    }),
+  });
+}
+
+var healthInterval = null;
+async function checkHealth() {
+  setDot('checking', 'Connecting\u2026');
+  try {
+    await apiFetch('/health');
+    setDot('online', 'API Online');
+    S.apiOk = true;
+  } catch(e) {
+    setDot('offline', 'API Offline');
+    S.apiOk = false;
+  }
+}
+function startHealthCheck() {
+  checkHealth();
+  if (healthInterval) clearInterval(healthInterval);
+  healthInterval = setInterval(checkHealth, 30000);
+}
+function setDot(cls, label) {
+  var d = document.getElementById('apiDot');
+  var l = document.getElementById('apiLbl');
+  d.className = 'api-dot ' + cls;
+  l.textContent = label;
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  CONFIG MODAL                                        ║
+// ╚══════════════════════════════════════════════════════╝
+function openModal() {
+  closeModal();
+  var el = document.createElement('div');
+  el.className = 'modal-bg';
+  el.id = 'cfgModal';
+  el.innerHTML = '<div class="modal" onclick="event.stopPropagation()">' +
+    '<div class="m-title">&#9881;&#65039; Backend Config</div>' +
+    '<div class="m-sub">Connect ETU to your FastAPI server. Settings are saved in your browser.</div>' +
+    '<div class="m-note">Your FastAPI must expose:<br>' +
+    '<code>GET&nbsp; /health</code> &rarr; <code>{"status":"ok"}</code><br>' +
+    '<code>POST /api/chat</code> &rarr; accepts chat payload, returns <code>{"reply":"..."}</code></div>' +
+    '<div class="m-lbl">API Base URL</div>' +
+    '<input class="m-input" id="m-url" value="' + esc(CFG.API_BASE) + '" placeholder="http://localhost:8000"/>' +
+    '<div class="m-row">' +
+    '<button class="m-btn sec" onclick="closeModal()">Cancel</button>' +
+    '<button class="m-btn pri" onclick="saveConfig()">Save &amp; Test</button>' +
+    '</div></div>';
+  el.addEventListener('click', closeModal);
+  document.body.appendChild(el);
+  document.getElementById('m-url').focus();
+}
+function closeModal() {
+  var m = document.getElementById('cfgModal');
+  if (m) m.remove();
+}
+function saveConfig() {
+  var urlEl = document.getElementById('m-url');
+  if (!urlEl) return;
+  var url = (urlEl.value || '').trim().replace(/\/$/, '');
+  if (!url) return;
+  CFG.API_BASE = url;
+  try { localStorage.setItem('etu_api', url); } catch(e) {}
+  closeModal();
+  startHealthCheck();
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  INTENT DETECTION                                    ║
+// ╚══════════════════════════════════════════════════════╝
+function detect(q) {
+  var lq = q.toLowerCase();
+  var kw = [], bh = null;
+  var catMap = [
+    [/lamp|light|bulb/i, 'lamp'], [/chair|sofa|couch/i, 'chair'],
+    [/table|desk/i, 'table'], [/bed|mattress/i, 'bed'],
+    [/fan|cooler/i, 'fan'], [/ac|air.?condition/i, 'AC'],
+    [/fridge|refrigerator/i, 'refrigerator'], [/washing.?machine|washer/i, 'washing machine'],
+    [/\btv\b|television/i, 'TV'], [/monitor/i, 'monitor'],
+    [/phone|mobile|smartphone|iphone/i, 'smartphone'],
+    [/laptop|macbook|notebook/i, 'laptop'],
+    [/headphone|earphone|earbud/i, 'headphones'],
+    [/speaker/i, 'speaker'], [/watch|wearable/i, 'smartwatch'],
+    [/camera|dslr/i, 'camera'], [/tablet|ipad/i, 'tablet'],
+    [/keyboard/i, 'keyboard'], [/printer/i, 'printer'],
+    [/router|wifi/i, 'router'], [/shoe|sneaker/i, 'shoes'],
+    [/bag|backpack/i, 'bag'], [/cycle|bicycle/i, 'cycle'],
+    [/treadmill|gym/i, 'fitness equipment'],
+  ];
+  var cat = 'product';
+  for (var i = 0; i < catMap.length; i++) {
+    if (catMap[i][0].test(lq)) { cat = catMap[i][1]; break; }
+  }
+  if (/cheap|budget|affordable|under|low.?cost/i.test(lq)) { bh = 'low'; kw.push('Budget'); }
+  if (/premium|best|top.?tier/i.test(lq)) { bh = 'high'; kw.push('Premium'); }
+  if (/mid.?range|value/i.test(lq)) { bh = 'medium'; kw.push('Mid-Range'); }
+  if (/gaming|game/i.test(lq)) kw.push('Gaming');
+  if (/wireless|bluetooth/i.test(lq)) kw.push('Wireless');
+  if (/smart/i.test(lq)) kw.push('Smart');
+  if (/student|office|work/i.test(lq)) kw.push('Productivity');
+  if (!kw.length) kw.push('Live Search');
+  return { cat: cat, kw: kw, bh: bh, summary: 'Searching for the best ' + cat + ' for you', query: q };
+}
+
+function filterProds(s) {
+  if (s._backendProds && s._backendProds.length) return s._backendProds;
+  var p = PD.slice();
+  if (s.intent && s.intent.cat && s.intent.cat !== 'general') {
+    p = p.filter(function(x) { return x.cat === s.intent.cat; });
+  }
+  if (s.budget) {
+    p = p.filter(function(x) { return x.budget === s.budget; });
+  }
+  if (s.usage && s.usage.length) {
+    p = p.filter(function(x) { return s.usage.some(function(u) { return x.use.indexOf(u) >= 0; }); });
+  }
+  if (!p.length && s.intent && s.intent.cat && s.intent.cat !== 'general') {
+    p = PD.filter(function(x) { return x.cat === s.intent.cat; });
+  }
+  if (!p.length) p = PD.slice();
+  return p;
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  RENDER FUNCTIONS                                    ║
+// ╚══════════════════════════════════════════════════════╝
+function updateDockPos() {
+  var dock = document.getElementById('cdock');
+  var isMobile = window.innerWidth <= 700;
+  if (isMobile) {
+    dock.style.left = '0';
+  } else {
+    dock.style.left = S.sbClosed ? '56px' : '260px';
+  }
+}
+
+function renderAll() {
+  renderSB();
+  renderCanvas();
+  renderDock();
+  updateDockPos();
+}
+
+function renderSB() {
+  var icons = ['💡','🔍','🛒','⭐','🎯','📦','💎','🔥','✨','🚀'];
+  var html = S.sessions.map(function(s, i) {
+    return '<div class="si' + (s.id === S.aid ? ' active' : '') + '" onclick="switchSess(\'' + esc(s.id) + '\')">' +
+      '<div class="si-icon">' + icons[i % icons.length] + '</div>' +
+      '<div class="si-info">' +
+      '<div class="si-name">' + esc(s.title) + '</div>' +
+      '<div class="si-meta">' + s.messages.length + ' msg &middot; ' + ago(s.createdAt) + '</div>' +
+      '</div></div>';
+  }).join('');
+  document.getElementById('siList').innerHTML = html;
+}
+
+function renderCanvas() {
+  var cv = document.getElementById('canvas');
+  var s = sess();
+  if (!s) { renderWelcome(); return; }
+  if (S.cvOpen && S.cmp.length > 1) { renderCV(); return; }
+
+  cv.innerHTML = '';
+  s.messages.forEach(function(m) { cv.appendChild(msgEl(m)); });
+
+  if ((s.stage === 'intent') && s.intent) {
+    cv.appendChild(intentCard(s.intent));
+    cv.appendChild(refWrap(s));
+  }
+  if (s.stage === 'products' || s.stage === 'refining') {
+    if (s.intent) cv.appendChild(intentCard(s.intent));
+    cv.appendChild(refWrap(s));
+    cv.appendChild(prodStream(filterProds(s)));
+  }
+  if (s.stage === 'loading') {
+    if (s.intent) cv.appendChild(intentCard(s.intent));
+    cv.appendChild(refWrap(s));
+    cv.appendChild(skeleton());
+  }
+  if (s.stage === 'welcome') { renderWelcome(); return; }
+  cv.scrollTop = cv.scrollHeight;
+}
+
+function renderWelcome() {
+  document.getElementById('canvas').innerHTML =
+    '<div class="welcome">' +
+    '<div class="welcome-orb">🤖</div>' +
+    '<h1>Your personal<br><em>AI shopping advisor</em></h1>' +
+    '<p>Tell me what you\'re looking for and I\'ll find the best options, explain trade-offs, and help you decide.</p>' +
+    '<div class="sq">' +
+    '<div class="sc" onclick="qi(\'Best smartphone under 50000 for camera\')">' +
+    '<div class="sc-lbl">📱 Smartphones</div><div class="sc-txt">Best phone under &#8377;50k for camera</div></div>' +
+    '<div class="sc" onclick="qi(\'Gaming laptop for college student\')">' +
+    '<div class="sc-lbl">💻 Laptops</div><div class="sc-txt">Gaming laptop for college</div></div>' +
+    '<div class="sc" onclick="qi(\'Best wireless headphones for travel\')">' +
+    '<div class="sc-lbl">🎧 Audio</div><div class="sc-txt">Best headphones for travel</div></div>' +
+    '<div class="sc" onclick="qi(\'Budget smartwatch with long battery life\')">' +
+    '<div class="sc-lbl">⌚ Wearables</div><div class="sc-txt">Smartwatch with long battery</div></div>' +
+    '</div></div>';
+}
+
+function msgEl(m) {
+  var d = document.createElement('div');
+  d.className = 'msg ' + m.role;
+  var avatar = m.role === 'ai' ? '🤖' : '👤';
+  var errHtml = m.err
+    ? '<div class="err-row">&#9888; ' + esc(m.err) + '<button class="retry-btn" onclick="retry()">Retry</button></div>'
+    : '';
+  d.innerHTML =
+    '<div class="ma ' + m.role + '">' + avatar + '</div>' +
+    '<div class="mb">' +
+    '<div class="mb-bub">' + esc(m.content) + '</div>' +
+    '<div class="mb-time">' + ago(m.time || new Date()) + '</div>' +
+    errHtml +
+    '</div>';
+  return d;
+}
+
+function intentCard(intent) {
+  var d = document.createElement('div');
+  d.className = 'intent-card';
+  var tags = (intent.kw || []).map(function(k) {
+    return '<span class="ic-tag">' + esc(k) + '</span>';
+  }).join('');
+  if (intent.bh) {
+    var bhLabel = intent.bh.charAt(0).toUpperCase() + intent.bh.slice(1);
+    tags += '<span class="ic-tag gold">&#8377; ' + esc(bhLabel) + '</span>';
+  }
+  d.innerHTML =
+    '<div class="ic-lbl">&#10022; Intent Detected</div>' +
+    '<div class="ic-txt">' + esc(intent.summary) + '</div>' +
+    '<div class="ic-tags">' + tags + '</div>';
+  return d;
+}
+
+function refWrap(s) {
+  var d = document.createElement('div');
+  d.className = 'ref-wrap';
+  var budgets = [
+    { id: 'low',    l: 'Budget',    ic: '💰', sub: 'Under &#8377;30k' },
+    { id: 'medium', l: 'Mid-Range', ic: '⚡', sub: '&#8377;30k&ndash;&#8377;80k' },
+    { id: 'high',   l: 'Premium',   ic: '👑', sub: 'Above &#8377;80k' },
+  ];
+  var usages = [
+    { id: 'camera',      l: 'Camera',      ic: '📸' },
+    { id: 'battery',     l: 'Battery',     ic: '🔋' },
+    { id: 'gaming',      l: 'Gaming',      ic: '🎮' },
+    { id: 'performance', l: 'Performance', ic: '⚡' },
+  ];
+  var bRow = budgets.map(function(b) {
+    var sel = s.budget === b.id ? ' sel' : '';
+    return '<div class="rc' + sel + '" onclick="selBudget(\'' + b.id + '\')">' +
+      '<span>' + b.ic + '</span><span>' + b.l + '</span>' +
+      '<span style="font-size:10px;color:var(--t3);margin-left:4px">' + b.sub + '</span>' +
+      '</div>';
+  }).join('');
+  var uRow = usages.map(function(u) {
+    var sel = (s.usage || []).indexOf(u.id) >= 0 ? ' sel' : '';
+    return '<div class="rc' + sel + '" onclick="selUsage(\'' + u.id + '\')">' +
+      '<span>' + u.ic + '</span><span>' + u.l + '</span></div>';
+  }).join('');
+  d.innerHTML =
+    '<div class="ref-lbl">Refine your search:</div>' +
+    '<div class="ref-row">' + bRow + '</div>' +
+    '<div class="ref-row">' + uRow + '</div>';
+  return d;
+}
+
+function prodStream(prods) {
+  var d = document.createElement('div');
+  d.className = 'ps';
+  var srcNote = prods.length && prods[0].url ? ' <span style="font-size:11px;color:var(--t2);font-weight:400;">— live results</span>' : '';
+  d.innerHTML =
+    '<div class="ps-head">' +
+    '<div class="ps-title">Recommended for you' + srcNote + '</div>' +
+    '<div class="ps-count">' + prods.length + ' product' + (prods.length !== 1 ? 's' : '') + '</div>' +
+    '</div>' +
+    '<div class="pg">' + prods.map(pcHTML).join('') + '</div>';
+  return d;
+}
+
+function pcHTML(p) {
+  var inCmp = S.cmp.some(function(c) { return c.id === p.id; });
+  // Score bars only for hardcoded products with real scores
+  var camBar = p.cam > 0
+    ? '<div class="sp"><div class="sp-lbl">Camera</div>' +
+      '<div class="sp-bar"><div class="sp-fill" style="width:' + (p.cam * 10) + '%;background:linear-gradient(90deg,var(--cyan),var(--violet))"></div></div>' +
+      '<div class="sp-val">' + p.cam + '/10</div></div>'
+    : '';
+  var batBar = p.bat > 0
+    ? '<div class="sp"><div class="sp-lbl">Battery</div>' +
+      '<div class="sp-bar"><div class="sp-fill" style="width:' + (p.bat * 10) + '%;background:linear-gradient(90deg,var(--emerald),var(--cyan))"></div></div>' +
+      '<div class="sp-val">' + p.bat + '/10</div></div>'
+    : '';
+  var imgHtml = p.image
+    ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" onerror="this.style.display=\'none\'">'
+    : '';
+  var tags = (p.tags || []).map(function(t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+  var sourceBadge = p.source && p.source !== 'Web'
+    ? '<div class="pc-src-badge">' + esc(p.source) + '</div>'
+    : '';
+  var priceHtml = p.pl
+    ? esc(p.pl)
+    : (p.price ? '&#8377;' + p.price : 'Check price');
+  var buyBtn = p.url
+    ? '<a class="buy-btn" href="' + esc(p.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">View on ' + esc(p.source || 'Site') + ' &#8599;</a>'
+    : '';
+  return '<div class="pc' + (inCmp ? ' cmp' : '') + '" id="pc-' + p.id + '">' +
+    '<div class="pc-img">' +
+    imgHtml +
+    '<span class="pc-emoji">' + (p.emoji || '🛍️') + '</span>' +
+    '<div class="pc-badge">ETU Pick</div>' +
+    sourceBadge +
+    '<div class="cmp-btn' + (inCmp ? ' on' : '') + '" onclick="tglCmp(event,' + p.id + ')">' + (inCmp ? '&#10003;' : '&#8853;') + '</div>' +
+    '</div>' +
+    '<div class="pc-body">' +
+    '<div class="pc-name">' + esc(p.name) + '</div>' +
+    '<div class="pc-price">' + priceHtml + (p.pl ? ' <small>incl. taxes</small>' : '') + '</div>' +
+    (camBar || batBar ? '<div class="scores">' + camBar + batBar + '</div>' : '') +
+    '<div class="tags">' + tags + '</div>' +
+    buyBtn +
+    '</div>' +
+    '<div class="det" id="det-' + p.id + '">' +
+    '<div class="det-in">' +
+    '<div class="ds"><div class="ds-lbl">&#10022; Details</div><div class="why">' + esc(p.why || p.snippet || '') + '</div></div>' +
+    (p.tradeoffs ? '<div class="ds"><div class="ds-lbl">&#9888; Trade-offs</div><div class="tradeoff">' + esc(p.tradeoffs) + '</div></div>' : '') +
+    '</div></div>' +
+    '<button class="exp-btn" id="eb-' + p.id + '" onclick="tglDet(' + p.id + ')">' +
+    '<span id="ebl-' + p.id + '">View Details</span>' +
+    '<span class="arr" id="arr-' + p.id + '">&#9660;</span>' +
+    '</button></div>';
+}
+
+function skeleton() {
+  var d = document.createElement('div');
+  d.className = 'ps';
+  var cards = [1,2,3,4].map(function() {
+    return '<div class="sk-card"><div class="sk-img"></div>' +
+      '<div class="sk-body"><div class="sk-line f"></div><div class="sk-line m"></div><div class="sk-line s"></div></div></div>';
+  }).join('');
+  d.innerHTML = '<div class="ps-head"><div class="ps-title">Finding products\u2026</div></div>' +
+    '<div class="sk-grid">' + cards + '</div>';
+  return d;
+}
+
+function renderDock() {
+  var dock = document.getElementById('cdock');
+  var items = document.getElementById('cdItems');
+  if (!S.cmp.length) { dock.classList.remove('vis'); return; }
+  dock.classList.add('vis');
+  items.innerHTML = S.cmp.map(function(p) {
+    return '<div class="cdi">' +
+      '<span style="font-size:18px">' + p.emoji + '</span>' +
+      '<div style="flex:1;overflow:hidden">' +
+      '<div class="cdi-name">' + esc(p.name) + '</div>' +
+      '<div class="cdi-price">' + esc(p.pl) + '</div>' +
+      '</div>' +
+      '<div class="cdi-rm" onclick="rmCmp(' + p.id + ')">&#10005;</div>' +
+      '</div>';
+  }).join('');
+}
+
+function renderCV() {
+  var cv = document.getElementById('canvas');
+  var items = S.cmp;
+  var rows = [
+    { l: 'Price',      k: 'pl' },
+    { l: 'Camera',     k: 'cam', sfx: '/10' },
+    { l: 'Battery',    k: 'bat', sfx: '/10' },
+    { l: 'Category',   k: 'cat' },
+    { l: 'Why it fits',k: 'why' },
+    { l: 'Trade-offs', k: 'tradeoffs' },
+    { l: 'Tags',       k: 'tags' },
+  ];
+  var headerCards = items.map(function(p) {
+    return '<div class="cv-card">' +
+      '<span style="font-size:26px">' + p.emoji + '</span>' +
+      '<div><div style="font-weight:700;font-size:13px">' + esc(p.name) + '</div>' +
+      '<div style="color:var(--cyan);font-weight:700;font-size:12px">' + esc(p.pl) + '</div></div>' +
+      '</div>';
+  }).join('');
+  var thCols = items.map(function(p) {
+    return '<th>' + esc(p.name.split(' ').slice(0,2).join(' ')) + '</th>';
+  }).join('');
+  var tBodyRows = rows.map(function(r) {
+    var tds = items.map(function(p) {
+      var v = p[r.k];
+      if (Array.isArray(v)) v = v.join(', ');
+      if (r.sfx && v) v = v + r.sfx;
+      var isNum = (r.k === 'cam' || r.k === 'bat');
+      var best = isNum && p[r.k] > 0 && p[r.k] === Math.max.apply(null, items.map(function(i) { return i[r.k]; }));
+      return '<td class="' + (best ? 'best' : '') + '">' + esc(String(v != null ? v : '—')) + '</td>';
+    }).join('');
+    return '<tr><td>' + r.l + '</td>' + tds + '</tr>';
+  }).join('');
+
+  var d = document.createElement('div');
+  d.className = 'cv';
+  d.innerHTML =
+    '<div class="cv-header">' +
+    '<div class="cv-title">&#9878;&#65039; Side-by-Side Compare</div>' +
+    '<button class="cv-back" onclick="toggleCV()">&#8592; Back</button>' +
+    '</div>' +
+    '<div class="cv-cards" style="grid-template-columns:repeat(' + items.length + ',1fr)">' + headerCards + '</div>' +
+    '<table class="cv-tbl">' +
+    '<thead><tr><th>Feature</th>' + thCols + '</tr></thead>' +
+    '<tbody>' + tBodyRows + '</tbody>' +
+    '</table>';
+  cv.innerHTML = '';
+  cv.appendChild(d);
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  TYPING INDICATOR                                    ║
+// ╚══════════════════════════════════════════════════════╝
+function showTyping() {
+  var cv = document.getElementById('canvas');
+  var d = document.createElement('div');
+  d.className = 'msg ai';
+  d.id = 'typing';
+  d.innerHTML =
+    '<div class="ma ai">🤖</div>' +
+    '<div class="mb"><div class="mb-bub">' +
+    '<div class="typing"><div class="td"></div><div class="td"></div><div class="td"></div></div>' +
+    '</div></div>';
+  cv.appendChild(d);
+  cv.scrollTop = cv.scrollHeight;
+}
+function hideTyping() {
+  var t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  INTERACTION HANDLERS                                ║
+// ╚══════════════════════════════════════════════════════╝
+function tglDet(id) {
+  var det = document.getElementById('det-' + id);
+  var arr = document.getElementById('arr-' + id);
+  var lbl = document.getElementById('ebl-' + id);
+  if (!det) return;
+  var open = det.classList.toggle('open');
+  if (arr) arr.classList.toggle('open', open);
+  if (lbl) lbl.textContent = open ? 'Hide Details' : 'View Details';
+}
+
+function tglCmp(e, id) {
+  e.stopPropagation();
+  var prod = PD.find(function(p) { return p.id === id; });
+  if (!prod) return;
+  var idx = S.cmp.findIndex(function(c) { return c.id === id; });
+  if (idx >= 0) {
+    S.cmp.splice(idx, 1);
+  } else {
+    if (S.cmp.length >= 4) return;
+    S.cmp.push(prod);
+  }
+  var inCmp = S.cmp.some(function(c) { return c.id === id; });
+  var pc = document.getElementById('pc-' + id);
+  if (pc) {
+    pc.classList.toggle('cmp', inCmp);
+    var btn = pc.querySelector('.cmp-btn');
+    if (btn) { btn.classList.toggle('on', inCmp); btn.textContent = inCmp ? '✓' : '⊕'; }
+  }
+  renderDock();
+  updateDockPos();
+}
+
+function rmCmp(id) {
+  S.cmp = S.cmp.filter(function(c) { return c.id !== id; });
+  var pc = document.getElementById('pc-' + id);
+  if (pc) {
+    pc.classList.remove('cmp');
+    var btn = pc.querySelector('.cmp-btn');
+    if (btn) { btn.classList.remove('on'); btn.textContent = '⊕'; }
+  }
+  renderDock();
+  updateDockPos();
+  if (S.cvOpen && S.cmp.length < 2) { S.cvOpen = false; renderCanvas(); }
+}
+
+function clrCmp() {
+  var oldCmp = S.cmp.slice();
+  S.cmp = [];
+  oldCmp.forEach(function(p) {
+    var pc = document.getElementById('pc-' + p.id);
+    if (pc) {
+      pc.classList.remove('cmp');
+      var btn = pc.querySelector('.cmp-btn');
+      if (btn) { btn.classList.remove('on'); btn.textContent = '⊕'; }
+    }
+  });
+  renderDock();
+  updateDockPos();
+  if (S.cvOpen) { S.cvOpen = false; renderCanvas(); }
+}
+
+function toggleCV() {
+  if (S.cmp.length < 2) return;
+  S.cvOpen = !S.cvOpen;
+  renderCanvas();
+}
+function openCV() {
+  if (S.cmp.length < 2) return;
+  S.cvOpen = true;
+  renderCanvas();
+}
+
+function selBudget(id) {
+  var s = sess();
+  if (!s) return;
+  s.budget = s.budget === id ? null : id;
+  s.stage = 'products';
+  save();
+  renderCanvas();
+  scrollBottom();
+}
+
+function selUsage(id) {
+  var s = sess();
+  if (!s) return;
+  if (!s.usage) s.usage = [];
+  var idx = s.usage.indexOf(id);
+  if (idx >= 0) s.usage.splice(idx, 1);
+  else s.usage.push(id);
+  s.stage = 'products';
+  save();
+  renderCanvas();
+  scrollBottom();
+}
+
+function switchSess(id) {
+  S.aid = id;
+  S.cvOpen = false;
+  var s = sess();
+  if (s) document.getElementById('topbar-title').textContent = s.title;
+  renderAll();
+  // Close mobile sidebar
+  if (window.innerWidth <= 700) closeMobileSB();
+}
+
+function clearSess() {
+  var s = sess();
+  if (!s) return;
+  s.messages = [];
+  s.intent = null;
+  s.budget = null;
+  s.usage = [];
+  s.stage = 'welcome';
+  s._backendProds = null;
+  S.cvOpen = false;
+  document.getElementById('topbar-title').textContent = 'Shopping Intelligence';
+  save();
+  renderAll();
+}
+
+function toggleSB() {
+  S.sbClosed = !S.sbClosed;
+  var sb = document.getElementById('sidebar');
+  sb.classList.toggle('closed', S.sbClosed);
+  var path = document.getElementById('sbArrow');
+  if (S.sbClosed) {
+    path.setAttribute('d', 'M5 2.5L8.5 6.5L5 10.5');
+  } else {
+    path.setAttribute('d', 'M8 2.5L4.5 6.5L8 10.5');
+  }
+  updateDockPos();
+}
+
+function openMobileSB() {
+  document.getElementById('sidebar').classList.add('mobile-open');
+  document.getElementById('sb-overlay').style.display = 'block';
+}
+function closeMobileSB() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sb-overlay').style.display = 'none';
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  SEND FLOW                                           ║
+// ╚══════════════════════════════════════════════════════╝
+async function send() {
+  var inp = document.getElementById('ci');
+  var q = (inp.value || '').trim();
+  if (!q) return;
+  S.lastMsg = q;
+
+  if (!sess()) newSess(q.length > 42 ? q.slice(0, 42) + '\u2026' : q);
+  var s = sess();
+
+  if (s.messages.length === 0) {
+    s.title = q.length > 42 ? q.slice(0, 42) + '\u2026' : q;
+    document.getElementById('topbar-title').textContent = s.title;
+    renderSB();
+  }
+
+  s.messages.push({ role: 'user', content: q, time: new Date() });
+  inp.value = '';
+  inp.style.height = 'auto';
+  setUI(true);
+
+  var cv = document.getElementById('canvas');
+  if (cv.querySelector('.welcome')) cv.innerHTML = '';
+  cv.appendChild(msgEl(s.messages[s.messages.length - 1]));
+  cv.scrollTop = cv.scrollHeight;
+
+  showTyping();
+
+  try {
+    var history = s.messages.slice(0, -1);
+    var res = await chatAPI(s.id, q, history, s.intent, { budget: s.budget, usage: s.usage || [] });
+    hideTyping();
+
+    // Update intent from backend or detect locally
+    if (res.intent_state) {
+      if (!s.intent) s.intent = detect(q);
+      s.intent.state = res.intent_state;
+      s.intent.score = res.intent_score;
+    } else if (!s.intent) {
+      s.intent = detect(q);
+      if (s.intent.bh && !s.budget) s.budget = s.intent.bh;
+    }
+
+    // Use live products from backend (any category)
+    if (res.products && res.products.length) s._backendProds = res.products;
+
+    s.messages.push({ role: 'ai', content: res.reply || '', time: new Date() });
+    s.stage = 'products';
+    S.cvOpen = false;
+
+  } catch(e) {
+    hideTyping();
+    if (!s.intent) {
+      s.intent = detect(q);
+      if (s.intent.bh && !s.budget) s.budget = s.intent.bh;
+    }
+    s.messages.push({
+      role: 'ai',
+      content: 'Here are the best matches I found based on your query.',
+      time: new Date(),
+      err: e.message,
+    });
+    s.stage = 'products';
+    S.cvOpen = false;
+  }
+
+  save();
+  setUI(false);
+  renderAll();
+  scrollBottom();
+}
+
+async function retry() {
+  var s = sess();
+  if (!s || !S.lastMsg) return;
+  var last = s.messages[s.messages.length - 1];
+  if (last && last.role === 'ai' && last.err) s.messages.pop();
+  document.getElementById('ci').value = S.lastMsg;
+  await send();
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║  INIT                                                ║
+// ╚══════════════════════════════════════════════════════╝
+function init() {
+  load();
+
+  // Textarea auto-resize and Enter-to-send
+  var ci = document.getElementById('ci');
+  ci.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      send();
+    }
+  });
+  ci.addEventListener('input', function() { resize(this); });
+
+  // Sidebar toggle
+  document.getElementById('sbToggle').addEventListener('click', toggleSB);
+
+  // New session button
+  document.getElementById('newBtn').addEventListener('click', function() {
+    newSess();
+    document.getElementById('topbar-title').textContent = 'Shopping Intelligence';
+    renderAll();
+    if (window.innerWidth <= 700) closeMobileSB();
+  });
+
+  // Mobile menu button
+  document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+    var sb = document.getElementById('sidebar');
+    if (sb.classList.contains('mobile-open')) closeMobileSB();
+    else openMobileSB();
+  });
+
+  // Mobile overlay close
+  document.getElementById('sb-overlay').addEventListener('click', closeMobileSB);
+
+  // Escape closes modal
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // Window resize — update dock position
+  window.addEventListener('resize', updateDockPos);
+
+  // Restore last active session
+  if (S.sessions.length > 0) {
+    S.aid = S.sessions[0].id;
+    var s = sess();
+    if (s) document.getElementById('topbar-title').textContent = s.title;
+  }
+
+  renderAll();
+  startHealthCheck();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

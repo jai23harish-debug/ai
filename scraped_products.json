@@ -1,0 +1,128 @@
+[
+  {
+    "name": "Samsung Galaxy S26 Ultra",
+    "price": 139999,
+    "specs": "6.90-inch Display, 12MP Front Camera, 200MP + 50MP + 50MP + 10MP Rear Camera, 5000mAh Battery",
+    "url": "https://www.gadgets360.com/samsung-galaxy-s26-ultra-price-in-india-135780",
+    "source": "Gadgets360",
+    "category": "smartphone",
+    "tags": ["premium", "samsung", "high-resolution"]
+  },
+  {
+    "name": "Motorola Signature",
+    "price": 69999,
+    "specs": "6.80-inch Display, Snapdragon 8 Gen 5 Processor, 50MP + 50MP + 50MP Rear Camera",
+    "url": "https://www.gadgets360.com/motorola-signature-price-in-india-135428",
+    "source": "Gadgets360",
+    "category": "smartphone",
+    "tags": ["motorola", "performance"]
+  },
+  {
+    "name": "Realme XT (4GB RAM, 64GB)",
+    "price": 16999,
+    "specs": "4GB RAM, 64GB Storage",
+    "url": "https://www.gadgets360.com/realme-xt-price-in-india-91114",
+    "source": "Gadgets360",
+    "category": "smartphone",
+    "tags": ["realme", "budget"]
+  },
+  {
+    "name": "Vivo T5x 5G (6GB RAM, 128GB)",
+    "price": 18999,
+    "specs": "6GB RAM, 128GB Storage",
+    "url": "https://www.gadgets360.com/vivo-t5x-5g-price-in-india-120002",
+    "source": "Gadgets360",
+    "category": "smartphone",
+    "tags": ["vivo", "5g", "battery"]
+  },
+  {
+    "name": "Realme Narzo 80 Pro 5G",
+    "price": 17999,
+    "specs": "8GB RAM, 128GB Storage",
+    "url": "https://www.gadgets360.com/realme-narzo-80-pro-5g-price-in-india-121003",
+    "source": "Gadgets360",
+    "category": "smartphone",
+    "tags": ["realme", "performance", "budget"]
+  },
+  {
+    "name": "OnePlus 13s (12GB RAM, 256GB)",
+    "price": 50997,
+    "specs": "12GB RAM, 256GB Storage",
+    "url": "https://www.gadgets360.com/oneplus-13s-price-in-india-122004",
+    "source": "Gadgets360",
+    "category": "smartphone",
+    "tags": ["oneplus", "high-ram", "premium"]
+  },
+  {
+    "name": "Samsung Galaxy S25 Ultra",
+    "price": 113999,
+    "specs": "Snapdragon 8 Elite, 12 GB RAM, 256 GB inbuilt, 5000 mAh Battery, 200 MP Quad Rear Camera",
+    "url": "https://www.smartprix.com/mobiles/samsung-galaxy-s25-ultra-ppd1p8z4fzt4",
+    "source": "Smartprix",
+    "category": "smartphone",
+    "tags": ["samsung", "premium", "zoom"]
+  },
+  {
+    "name": "Vivo T5 5G",
+    "price": 23990,
+    "specs": "Snapdragon 7s Gen4, 8 GB RAM, 128 GB inbuilt, 7500 mAh Battery, 50 MP Triple Rear Camera",
+    "url": "https://www.smartprix.com/mobiles/vivo-t5-5g-ppd1f44bz55h",
+    "source": "Smartprix",
+    "category": "smartphone",
+    "tags": ["vivo", "big-battery", "5g"]
+  },
+  {
+    "name": "Poco X8 Pro Max",
+    "price": 42999,
+    "specs": "Dimensity 9500s, 12 GB RAM, 256 GB inbuilt, 9000 mAh Battery, 50 MP Dual Rear Camera",
+    "url": "https://www.smartprix.com/mobiles/poco-x8-pro-max-ppd175rial28",
+    "source": "Smartprix",
+    "category": "smartphone",
+    "tags": ["poco", "huge-battery", "performance"]
+  },
+  {
+    "name": "OnePlus Nord CE 5 5G",
+    "price": 24996,
+    "specs": "Dimensity 8350 Apex, 8 GB RAM, 128 GB inbuilt, 7100 mAh Battery, 50 MP Dual Rear Camera",
+    "url": "https://www.smartprix.com/mobiles/oneplus-nord-ce-5-5g-ppd1r3kavvs1",
+    "source": "Smartprix",
+    "category": "smartphone",
+    "tags": ["oneplus", "nord", "balanced"]
+  },
+  {
+    "name": "Lenovo IdeaPad Slim 3",
+    "price": 72990,
+    "specs": "13th Gen Intel Core i7 13620H, 16 GB LPDDR5 RAM, 512 GB SSD, Integrated Intel UHD Graphics, 15.28 inches",
+    "url": "https://www.smartprix.com/laptops/lenovo-ideapad-slim-3-83k100cjin-laptop-13th-ppd1wqaavfsf",
+    "source": "Smartprix",
+    "category": "laptop",
+    "tags": ["lenovo", "thin-light", "intel-i7"]
+  },
+  {
+    "name": "Asus Vivobook S14",
+    "price": 82990,
+    "specs": "Intel Core Ultra 7 255H, 16 GB DDR5 RAM, 512 GB SSD, Intel Integrated Graphics, 14 inches",
+    "url": "https://www.smartprix.com/laptops/asus-vivobook-14-s3407ca-ly084ws-laptop-intel-ppd1et3dv5eh",
+    "source": "Smartprix",
+    "category": "laptop",
+    "tags": ["asus", "oled", "intel-ultra"]
+  },
+  {
+    "name": "Lenovo LOQ 2024",
+    "price": 69990,
+    "specs": "12th Gen Intel Core i5 12450HX, 16 GB DDR5 RAM, 512 GB SSD, 6 GB NVIDIA GeForce RTX 4050, 15.6 inches",
+    "url": "https://www.smartprix.com/laptops/lenovo-loq-2024-83gs003vin-gaming-laptop-ppd1aw3uxaga",
+    "source": "Smartprix",
+    "category": "laptop",
+    "tags": ["gaming", "lenovo", "rtx-4050"]
+  },
+  {
+    "name": "HP Victus 15",
+    "price": 48999,
+    "specs": "12th Gen Intel Core i5 12450H, 16 GB DDR4 RAM, 512 GB SSD, 4 GB NVIDIA GeForce RTX 2050, 15.6 inches",
+    "url": "https://www.smartprix.com/laptops/hp-victus-15-fa1351tx-gaming-laptop-12th-ppd1ms0grdwt",
+    "source": "Smartprix",
+    "category": "laptop",
+    "tags": ["gaming", "budget-gaming", "hp"]
+  }
+]

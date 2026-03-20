@@ -1,0 +1,7 @@
+[
+  {"id": "ext1", "name": "OnePlus 12", "category": "smartphone", "price": 65000, "tags": ["performance", "display", "fast-charging"]},
+  {"id": "ext2", "name": "Nothing Phone (2)", "category": "smartphone", "price": 35000, "tags": ["design", "clean-ui", "balanced"]},
+  {"id": "ext3", "name": "Xiaomi 14", "category": "smartphone", "price": 70000, "tags": ["camera", "compact", "leica"]},
+  {"id": "ext4", "name": "Razr 40 Ultra", "category": "smartphone", "price": 75000, "tags": ["foldable", "display", "fashion"]},
+  {"id": "ext5", "name": "ROG Phone 8", "category": "smartphone", "price": 95000, "tags": ["gaming", "performance", "high-refresh"]}
+]
